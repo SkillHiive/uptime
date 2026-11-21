@@ -135,7 +135,7 @@ jobs:
           echo "$headers" | grep -qi "^content-security-policy: default-src 'self'" || { echo "No CSP on public route"; exit 1; }
           echo "$headers" | grep -qi "^referrer-policy: no-referrer" || { echo "No referrer policy"; exit 1; }
 
-          curl -fsS http://localhost:3001/ | grep -q "<title>SkillHiive status</title>" || { echo "Not the SkillHiive build"; exit 1; }
+          curl -fsSL http://localhost:3001/ | grep -q "<title>SkillHiive status</title>" || { echo "Not the SkillHiive build"; exit 1; }
           docker exec status test -f /app/LICENSE || { echo "LICENSE missing from the image"; exit 1; }
           docker exec status sh -c 'test "$(id -u)" != "0"' || { echo "Image runs as root"; exit 1; }
           docker rm -f status
