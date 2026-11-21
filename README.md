@@ -49,6 +49,17 @@ npm run test-backend
 npm run build
 ```
 
+## Run it with Docker
+
+Every push to `main` publishes `ghcr.io/skillhiive/uptime:main` for `linux/amd64` and `linux/arm64`. Tags `v*` publish a version and `latest`. The image is built from `docker/skillhiive.dockerfile`, frontend included, and runs as an unprivileged user.
+
+```bash
+docker run -d --name status -p 3001:3001 -e UPTIME_KUMA_DB_TYPE=sqlite \
+  -v status-data:/app/data ghcr.io/skillhiive/uptime:main
+```
+
+`docker/skillhiive/` has the setup for status.skillhiive.com: a compose file and a Caddyfile that serves only the public paths and keeps no access log. The dashboard stays on port 3001, bound to a private address.
+
 To refresh the brand tokens and fonts from a checkout of [SkillHiive/skillhiive](https://github.com/SkillHiive/skillhiive):
 
 ```bash

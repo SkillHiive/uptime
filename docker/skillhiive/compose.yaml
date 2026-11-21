@@ -1,0 +1,41 @@
+# SkillHiive: status.skillhiive.com on one small server.
+#
+#   uptime  the status page, from ghcr.io/skillhiive/uptime. Data in ./data (SQLite).
+#   caddy   TLS and the public paths only (see Caddyfile).
+#
+# The admin port 3001 is bound to ADMIN_BIND only, never to the public interface.
+# Set ADMIN_BIND to the server's Tailscale IP to reach the dashboard over Tailscale.
+#
+#   mkdir -p data && sudo chown 1000:1000 data
+#   ADMIN_BIND=100.x.y.z docker compose up -d
+
+services:
+  uptime:
+    # Pin a version tag or a digest in production. `main` follows every push to main.
+    image: ghcr.io/skillhiive/uptime:${UPTIME_TAG:-main}
+    restart: unless-stopped
+    environment:
+      UPTIME_KUMA_DB_TYPE: sqlite
+      TZ: Asia/Kolkata
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "${ADMIN_BIND:-127.0.0.1}:3001:3001"
+
+  caddy:
+    image: caddy:2.8
+    restart: unless-stopped
+    depends_on:
+      - uptime
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

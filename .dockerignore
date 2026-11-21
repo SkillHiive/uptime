@@ -11,7 +11,7 @@
 **/.gitignore
 **/docker-compose*
 **/[Dd]ockerfile*
-LICENSE
+# SkillHiive: LICENSE ships in the image, as the MIT notice asks of copies
 README.md
 .editorconfig
 .vscode
@@ -52,3 +52,7 @@ dist-ssr
 #.vscode
 
 ### End of .gitignore content
+
+# SkillHiive: local agent files and build output never go into the image
+/.claude
+/dist

@@ -1,0 +1,32 @@
+# SkillHiive: the public side of status.skillhiive.com.
+#
+# Caddy gets the TLS certificate and serves only what visitors need. The dashboard, the login and
+# Socket.IO are not served here at all: the owner reaches them on port 3001 over Tailscale.
+# No `log` directive, so Caddy keeps no access log: the page has no reason to know who looked at it.
+
+status.skillhiive.com {
+	encode zstd gzip
+
+	# The main page is the SkillHiive status page.
+	redir / /status/skillhiive 302
+
+	@public {
+		path /status /status/* /api/status-page/* /api/badge/* /api/entry-page
+		path /assets/* /upload/*
+		path /icon.svg /icon.png /icon-192x192.png /icon-512x512.png /apple-touch-icon.png /favicon.ico
+		path /manifest.json /robots.txt
+	}
+
+	handle @public {
+		reverse_proxy uptime:3001
+	}
+
+	handle {
+		respond 404
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}
