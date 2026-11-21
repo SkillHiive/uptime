@@ -1,23 +1,27 @@
-$primary: #5cdd8b;
-$danger: #dc3545;
-$warning: #f8a306;
-$maintenance: #1747f5;
-$link-color: #111;
-$border-radius: 50rem;
-$secondary-text: #aaa;
+// SkillHiive: Kuma's colours and curves mapped to the SkillHiive brand tokens
+// (src/assets/skillhiive/tokens.css). Bootstrap needs literal values at compile time,
+// so these repeat the token values; keep them in step when the tokens are re-vendored.
+$primary: #22c55e; // accent, G7
+$danger: #dc2626; // --color-tint-danger
+$warning: #f59e0b; // --color-tint-warning
+$maintenance: #76767f; // neutral, --color-text-tertiary (dark)
+$link-color: #0f0f12; // --color-text-primary (light)
+$border-radius: 14px; // --radius-base
+$secondary-text: #94949f; // --color-text-tertiary (light)
 
-$highlight: #7ce8a4;
-$highlight-white: #e7faec;
+$highlight: #22c55e;
+$highlight-white: #f4f4f6; // --color-bg-muted (light)
 
-$dark-font-color: #b1b8c0;
-$dark-font-color2: #020b05;
-$dark-bg: #0d1117;
-$dark-bg2: #070a10;
-$dark-border-color: #1d2634;
-$dark-header-bg: #161b22;
+$dark-font-color: #f5f5f8; // --color-text-primary (dark)
+$dark-font-color2: #0f0f12; // --color-text-onTint
+$dark-bg: #0e0e12; // --color-surface-primary (dark)
+$dark-bg2: #15151b; // --color-surface-secondary (dark)
+$dark-border-color: #343434; // --color-border-default (dark)
+$dark-header-bg: #0e0e12; // --color-surface-primary (dark)
 
-$easing-in: cubic-bezier(0.54, 0.78, 0.55, 0.97);
-$easing-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-$easing-in-out: cubic-bezier(0.79, 0.14, 0.15, 0.86);
+// One curve, as the platform feel kit: --ease-ui
+$easing-in: cubic-bezier(0.2, 0.8, 0.2, 1);
+$easing-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+$easing-in-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-$dropdown-border-radius: 0.5rem;
+$dropdown-border-radius: 12px; // --radius-md

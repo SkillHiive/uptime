@@ -1,3 +1,18 @@
+import { onPublicPage } from "../skillhiive/public-path.js"; // SkillHiive
+
+/**
+ * SkillHiive: write a display preference only on admin pages.
+ * The public page stores nothing in the visitor's browser.
+ * @param {string} key localStorage key
+ * @param {string} value Value to store
+ * @returns {void}
+ */
+function remember(key, value) {
+    if (!onPublicPage()) {
+        localStorage[key] = value;
+    }
+}
+
 export default {
     data() {
         return {
@@ -70,11 +85,11 @@ export default {
         },
 
         userTheme(to, from) {
-            localStorage.theme = to;
+            remember("theme", to); // SkillHiive
         },
 
         styleElapsedTime(to, from) {
-            localStorage.styleElapsedTime = to;
+            remember("styleElapsedTime", to); // SkillHiive
         },
 
         theme(to, from) {
@@ -84,7 +99,7 @@ export default {
         },
 
         userHeartbeatBar(to, from) {
-            localStorage.heartbeatBarTheme = to;
+            remember("heartbeatBarTheme", to); // SkillHiive
         },
 
         heartbeatBarTheme(to, from) {
@@ -99,10 +114,11 @@ export default {
          * @returns {void}
          */
         updateThemeColorMeta() {
+            // SkillHiive: the page canvas, from the brand tokens
             if (this.theme === "dark") {
-                document.querySelector("#theme-color").setAttribute("content", "#161B22");
+                document.querySelector("#theme-color").setAttribute("content", "#1f1f1f");
             } else {
-                document.querySelector("#theme-color").setAttribute("content", "#5cdd8b");
+                document.querySelector("#theme-color").setAttribute("content", "#ffffff");
             }
         },
     },

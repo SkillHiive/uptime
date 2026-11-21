@@ -6,6 +6,8 @@ import "vue-toastification/dist/index.css";
 import App from "./App.vue";
 import "./assets/app.scss";
 import "./assets/vue-datepicker.scss";
+import "./assets/skillhiive/index.js"; // SkillHiive: tokens, fonts, feel kit
+import { isPublicPath } from "./skillhiive/public-path.js"; // SkillHiive
 import { i18n } from "./i18n";
 import { FontAwesomeIcon } from "./icon.js";
 import datetime from "./mixins/datetime";
@@ -46,11 +48,17 @@ app.mount("#app");
 
 // Service Worker
 // Mainly for Webpush notification
-if ("serviceWorker" in navigator) {
+// SkillHiive: admin pages only. The public page registers nothing in the visitor's browser.
+let serviceWorkerRegistered = false;
+router.afterEach((to) => {
+    if (serviceWorkerRegistered || !("serviceWorker" in navigator) || isPublicPath(to.path)) {
+        return;
+    }
+    serviceWorkerRegistered = true;
     navigator.serviceWorker.register("/serviceWorker.js", { scope: "/" }).catch((error) => {
         console.error("Service worker registration failed:", error);
     });
-}
+});
 
 // Expose the vue instance for development
 if (process.env.NODE_ENV === "development") {

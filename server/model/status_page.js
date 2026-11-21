@@ -3,7 +3,6 @@ const { R } = require("redbean-node");
 const cheerio = require("cheerio");
 const { UptimeKumaServer } = require("../uptime-kuma-server");
 const jsesc = require("jsesc");
-const analytics = require("../analytics/analytics");
 const { marked } = require("marked");
 const { Feed } = require("feed");
 const config = require("../config");
@@ -80,11 +79,11 @@ class StatusPage extends BeanModel {
         const { incidents, heartbeats, statusDescription } = await StatusPage.getRSSPageData(statusPage);
 
         // Use custom RSS title if set, otherwise fall back to status page title
-        let feedTitle = "Uptime Kuma RSS Feed";
+        let feedTitle = "SkillHiive status"; // SkillHiive
         if (statusPage.rss_title) {
             feedTitle = statusPage.rss_title;
         } else if (statusPage.title) {
-            feedTitle = `${statusPage.title} RSS Feed`;
+            feedTitle = statusPage.title; // SkillHiive
         }
 
         const feed = new Feed({
@@ -176,10 +175,7 @@ class StatusPage extends BeanModel {
 
         const head = $("head");
 
-        if (analytics.isValidAnalyticsConfig(statusPage)) {
-            let escapedAnalyticsScript = analytics.getAnalyticsScript(statusPage);
-            head.append($(escapedAnalyticsScript));
-        }
+        // SkillHiive: no analytics. Upstream injected a tracker script here; the page loads nothing from another host.
 
         // OG Meta Tags
         let ogTitle = $('<meta property="og:title" content="" />').attr("content", statusPage.title);
@@ -193,14 +189,15 @@ class StatusPage extends BeanModel {
 
         // Preload data
         // Add jsesc, fix https://github.com/louislam/uptime-kuma/issues/2186
+        // SkillHiive: data, not code. A JSON script block does not run, so the page needs no inline script
+        // and the content security policy can stay strict (server/skillhiive/headers.js).
         const escapedJSONObject = jsesc(await StatusPage.getStatusPageData(statusPage), {
             isScriptContext: true,
+            json: true,
         });
 
         const script = $(`
-            <script id="preload-data" data-json="{}">
-                window.preloadData = ${escapedJSONObject};
-            </script>
+            <script id="preload-data" type="application/json">${escapedJSONObject}</script>
         `);
 
         head.append(script);
@@ -450,9 +447,10 @@ class StatusPage extends BeanModel {
             customCSS: this.custom_css,
             footerText: this.footer_text,
             showPoweredBy: !!this.show_powered_by,
-            analyticsId: this.analytics_id,
-            analyticsScriptUrl: this.analytics_script_url,
-            analyticsType: this.analytics_type,
+            // SkillHiive: analytics removed. The columns stay so upstream migrations apply; their values are ignored.
+            analyticsId: null,
+            analyticsScriptUrl: null,
+            analyticsType: null,
             showCertificateExpiry: !!this.show_certificate_expiry,
             showOnlyLastHeartbeat: !!this.show_only_last_heartbeat,
             rssTitle: this.rss_title,
@@ -477,9 +475,10 @@ class StatusPage extends BeanModel {
             customCSS: this.custom_css,
             footerText: this.footer_text,
             showPoweredBy: !!this.show_powered_by,
-            analyticsId: this.analytics_id,
-            analyticsScriptUrl: this.analytics_script_url,
-            analyticsType: this.analytics_type,
+            // SkillHiive: analytics removed. The columns stay so upstream migrations apply; their values are ignored.
+            analyticsId: null,
+            analyticsScriptUrl: null,
+            analyticsType: null,
             showCertificateExpiry: !!this.show_certificate_expiry,
             showOnlyLastHeartbeat: !!this.show_only_last_heartbeat,
             rssTitle: this.rss_title,

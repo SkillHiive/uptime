@@ -1,0 +1,25 @@
+/*
+ * SkillHiive: local changes on top of the vendored tokens (tokens.css).
+ * Keep this file small. When platform's tokens carry a value, delete it here.
+ */
+:root,
+.dark,
+.light {
+    /* G7: the one accent is green, for up and success. Platform still ships yellow; drop these when it lands G7. */
+    --sh-accent: #22c55e;
+    --color-tint-success: #22c55e;
+    --color-brand-success: #22c55e;
+
+    /* Owner, 2026-11-21: the sliding pill keeps the app's yellow, as platform's Segmented does. Pills only. */
+    --sh-pill: #fffd01;
+    --sh-on-pill: #000000;
+
+    /* State marks. Colour appears only on these: dots, heartbeat bars, the overall state icon. */
+    --sh-up: var(--sh-accent);
+    --sh-down: var(--color-tint-danger);
+    --sh-warn: var(--color-tint-warning);
+    --sh-maint: var(--color-text-tertiary);
+    --sh-none: var(--color-bg-muted);
+
+    --sh-mono: ui-monospace, "SF Mono", sfmono-regular, menlo, monospace;
+}

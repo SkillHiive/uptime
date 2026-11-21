@@ -21,6 +21,28 @@ async function* walk(dir) {
     }
 }
 
+/**
+ * SkillHiive: English keys from upstream's en.json plus the SkillHiive copy
+ * (src/skillhiive/lang/en.json), with nested SkillHiive keys flattened to "a.b" paths.
+ * @returns {Promise<object>} Flat map of English keys
+ */
+async function loadEnglishKeys() {
+    const upstream = JSON.parse(await fs.readFile("src/lang/en.json", "utf-8"));
+    const skillhiive = JSON.parse(await fs.readFile("src/skillhiive/lang/en.json", "utf-8"));
+    const flat = {};
+    const visit = (object, prefix) => {
+        for (const [key, value] of Object.entries(object)) {
+            if (value && typeof value === "object") {
+                visit(value, prefix + key + ".");
+            } else {
+                flat[prefix + key] = value;
+            }
+        }
+    };
+    visit(skillhiive, "");
+    return { ...upstream, ...flat };
+}
+
 const UPSTREAM_EN_JSON = "https://raw.githubusercontent.com/louislam/uptime-kuma/refs/heads/master/src/lang/en.json";
 
 /**
@@ -60,7 +82,7 @@ function getStartEnd(line, key) {
 
 describe("Check Translations", () => {
     it("should not have missing translation keys", async () => {
-        const enTranslations = JSON.parse(await fs.readFile("src/lang/en.json", "utf-8"));
+        const enTranslations = await loadEnglishKeys(); // SkillHiive
 
         // this is a reasonably crude check, you can get around this trivially
         /// this check is just to save on maintainer energy to explain this on every review ^^
@@ -143,7 +165,8 @@ describe("Check Translations", () => {
             const enTranslations = JSON.parse(await fs.readFile("src/lang/en.json", "utf-8"));
 
             // Fetch upstream version
-            const res = await fetch(UPSTREAM_EN_JSON);
+            // SkillHiive: time out, so a stalled network cannot hang the whole suite
+            const res = await fetch(UPSTREAM_EN_JSON, { signal: AbortSignal.timeout(15000) });
             assert.equal(res.ok, true, "Failed to fetch upstream en.json");
 
             const upstreamEn = await res.json();

@@ -212,6 +212,10 @@ const { chartSocketHandler } = require("./socket-handlers/chart-socket-handler")
 
 app.use(express.json());
 
+// SkillHiive: strict headers on public pages (server/skillhiive)
+const skillhiive = require("./skillhiive");
+skillhiive.useSkillHiiveMiddleware(app);
+
 // Global Middleware
 app.use(function (req, res, next) {
     if (!disableFrameSameOrigin) {
@@ -371,6 +375,9 @@ let needSetup = false;
     // API Router
     const apiRouter = require("./routers/api-router");
     app.use(apiRouter);
+
+    // SkillHiive: range data for the public page
+    skillhiive.useSkillHiiveRoutes(app);
 
     // Status Page Router
     const statusPageRouter = require("./routers/status-page-router");
@@ -1781,7 +1788,7 @@ let needSetup = false;
         // Put this here. Start background jobs after the db and server is ready to prevent clear up during db migration.
         await initBackgroundJobs();
 
-        checkVersion.startInterval();
+        // SkillHiive: no update check. The server makes no outbound request except monitors and notifications.
     });
 
     // Start cloudflared at the end if configured

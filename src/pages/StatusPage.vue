@@ -75,17 +75,7 @@
                     <label class="form-check-label" for="showTags">{{ $t("Show Tags") }}</label>
                 </div>
 
-                <!-- Show Powered By -->
-                <div class="my-3 form-check form-switch">
-                    <input
-                        id="show-powered-by"
-                        v-model="config.showPoweredBy"
-                        class="form-check-input"
-                        type="checkbox"
-                        data-testid="show-powered-by-checkbox"
-                    />
-                    <label class="form-check-label" for="show-powered-by">{{ $t("Show Powered By") }}</label>
-                </div>
+                <!-- SkillHiive: the credit line is always shown, so its toggle is gone. -->
 
                 <!-- Show certificate expiry -->
                 <div class="my-3 form-check form-switch">
@@ -146,46 +136,7 @@
                     </ul>
                 </div>
 
-                <!-- Analytics -->
-
-                <div class="my-3">
-                    <label for="analyticsType" class="form-label">{{ $t("Analytics Type") }}</label>
-                    <select
-                        id="analyticsType"
-                        v-model="config.analyticsType"
-                        class="form-select"
-                        data-testid="analytics-type-select"
-                    >
-                        <option :value="null">{{ $t("None") }}</option>
-                        <option value="google">Google</option>
-                        <option value="umami">Umami</option>
-                        <option value="plausible">Plausible</option>
-                        <option value="matomo">Matomo</option>
-                        <option value="rybbit">Rybbit</option>
-                    </select>
-                </div>
-
-                <div v-if="!!config.analyticsType" class="my-3">
-                    <label for="analyticsId" class="form-label">{{ $t("Analytics ID") }}</label>
-                    <input
-                        id="analyticsId"
-                        v-model="config.analyticsId"
-                        type="text"
-                        class="form-control"
-                        data-testid="analytics-id-input"
-                    />
-                </div>
-
-                <div v-if="!!config.analyticsType && config.analyticsType !== 'google'" class="my-3">
-                    <label for="analyticsScriptUrl" class="form-label">{{ $t("Analytics Script URL") }}</label>
-                    <input
-                        id="analyticsScriptUrl"
-                        v-model="config.analyticsScriptUrl"
-                        type="url"
-                        class="form-control"
-                        data-testid="analytics-script-url-input"
-                    />
-                </div>
+                <!-- SkillHiive: no analytics fields. The page loads no tracker. -->
 
                 <!-- RSS Title -->
                 <div class="my-3">
@@ -236,8 +187,26 @@
             </div>
         </div>
 
+        <!-- SkillHiive: visitors see the SkillHiive view; edit mode keeps upstream's editor below -->
+        <StatusView
+            v-if="!enableEditMode"
+            :slug="slug"
+            :config="config"
+            :logo-url="logoURL"
+            :has-token="hasToken"
+            :loaded-data="loadedData"
+            :active-incidents="activeIncidents"
+            :maintenance-list="maintenanceList"
+            :past-incidents="incidentHistory.filter((i) => !(i.active && i.pin))"
+            :has-more="incidentHistoryHasMore"
+            :history-loading="incidentHistoryLoading"
+            :last-update-time="lastUpdateTime"
+            @edit="edit"
+            @load-more="loadMoreIncidentHistory"
+        />
+
         <!-- Main Status Page -->
-        <div :class="{ edit: enableEditMode }" class="main">
+        <div v-else :class="{ edit: enableEditMode }" class="main">
             <!-- Logo & Title -->
             <h1 class="mb-4 title-flex">
                 <!-- Logo -->
@@ -605,7 +574,6 @@
 import axios from "axios";
 import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
-import Favico from "favico.js";
 // import highlighting library (you can use any library you want just return html string)
 import { highlight, languages } from "prismjs/components/prism-core";
 import "prismjs/components/prism-css";
@@ -634,6 +602,8 @@ import {
 } from "../util.ts";
 import Tag from "../components/Tag.vue";
 import VueMultiselect from "vue-multiselect";
+import StatusView from "../components/skillhiive/StatusView.vue"; // SkillHiive
+import { showStateOnFavicon } from "../skillhiive/favicon.js"; // SkillHiive
 
 const toast = useToast();
 dayjs.extend(duration);
@@ -642,10 +612,6 @@ const leavePageMsg = "Do you really want to leave? you have unsaved changes!";
 
 // eslint-disable-next-line no-unused-vars
 let feedInterval;
-
-const favicon = new Favico({
-    animation: "none",
-});
 
 export default {
     components: {
@@ -659,6 +625,7 @@ export default {
         IncidentHistory,
         IncidentManageModal,
         IncidentEditForm,
+        StatusView,
     },
 
     // Leave Page for vue route change
@@ -1031,12 +998,10 @@ export default {
          * @returns {Promise<any>} Status page data
          */
         getData: function () {
-            if (window.preloadData) {
-                return new Promise((resolve) =>
-                    resolve({
-                        data: window.preloadData,
-                    })
-                );
+            // SkillHiive: the server preloads the data as a JSON block, not a script
+            const preload = document.getElementById("preload-data");
+            if (preload && preload.type === "application/json") {
+                return Promise.resolve({ data: JSON.parse(preload.textContent) });
             } else {
                 return axios.get("/api/status-page/" + this.slug);
             }
@@ -1076,7 +1041,8 @@ export default {
                         }
                     }, 0);
 
-                    favicon.badge(downMonitors);
+                    // SkillHiive: the favicon shows state (a red dot when something is down), not a count
+                    showStateOnFavicon(downMonitors > 0);
 
                     this.loadedData = true;
                     this.lastUpdateTime = dayjs();

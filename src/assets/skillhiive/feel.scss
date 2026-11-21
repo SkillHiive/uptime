@@ -1,0 +1,132 @@
+/*
+ * SkillHiive: the platform feel kit, ported verbatim from
+ * SkillHiive/skillhiive apps/web/src/index.css ("Motion vocabulary").
+ * Same class names, same values. No new curves or durations.
+ */
+:root {
+    --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --dur-press: var(--duration-instant, 80ms);
+    --dur-hover: var(--duration-fast, 140ms);
+    --dur-move: var(--duration-base, 200ms);
+    --dur-sheet: var(--duration-slow, 300ms);
+}
+
+/* Small controls: buttons, chips, icon buttons. Grow a little on hover, press down on click. */
+.ui-press {
+    transition:
+        transform var(--dur-hover) var(--ease-ui),
+        background-color var(--dur-hover) var(--ease-ui),
+        border-color var(--dur-hover) var(--ease-ui),
+        color var(--dur-hover) var(--ease-ui),
+        opacity var(--dur-hover) var(--ease-ui);
+}
+
+@media (hover: hover) {
+    .ui-press:not(:disabled):hover {
+        transform: scale(1.04);
+    }
+}
+
+.ui-press:not(:disabled):active {
+    transform: scale(0.97);
+    transition-duration: var(--dur-press);
+}
+
+/* Cards and rows: rise a pixel with a soft shadow; never grow. */
+.ui-lift {
+    transition:
+        transform var(--dur-hover) var(--ease-ui),
+        box-shadow var(--dur-hover) var(--ease-ui),
+        border-color var(--dur-hover) var(--ease-ui);
+}
+
+@media (hover: hover) {
+    .ui-lift:hover {
+        transform: translateY(-1px);
+        border-color: var(--color-border-strong);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+}
+
+.ui-lift:active {
+    transform: scale(0.99);
+    transition-duration: var(--dur-press);
+}
+
+/* Content arriving: fade in and rise 8px. Stagger with an animation delay. */
+@keyframes ui-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.ui-rise {
+    animation: ui-rise var(--dur-move) var(--ease-ui) backwards;
+}
+
+@keyframes ui-page-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.ui-page {
+    animation: ui-page-in var(--dur-move) var(--ease-ui) backwards;
+}
+
+/* Placeholders shaped like the content that is loading. */
+@keyframes ui-skeleton {
+    50% {
+        opacity: 0.55;
+    }
+}
+
+.ui-skeleton {
+    background-color: var(--color-bg-muted);
+    border-radius: 10px;
+    animation: ui-skeleton 1.2s ease-in-out infinite;
+}
+
+/* Loading indicators wait 300ms before appearing, so quick loads show nothing. */
+@keyframes delayed-fade-in {
+    to {
+        opacity: 1;
+    }
+}
+
+.delayed-fade {
+    opacity: 0;
+    animation: delayed-fade-in 200ms ease 300ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-press,
+    .ui-lift {
+        transition-property: background-color, border-color, color, opacity, box-shadow;
+    }
+
+    .ui-press:not(:disabled):hover,
+    .ui-press:not(:disabled):active,
+    .ui-lift:hover,
+    .ui-lift:active {
+        transform: none;
+    }
+
+    .ui-rise {
+        animation-name: ui-page-in;
+    }
+
+    .ui-skeleton {
+        animation: none;
+    }
+}

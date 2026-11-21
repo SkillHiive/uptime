@@ -1,5 +1,8 @@
 import { createI18n } from "vue-i18n/dist/vue-i18n.esm-browser.prod.js";
-import en from "./lang/en.json";
+import upstreamEn from "./lang/en.json";
+import skillhiiveEn from "./skillhiive/lang/en.json"; // SkillHiive: English copy in the SkillHiive voice
+
+const en = { ...upstreamEn, ...skillhiiveEn };
 
 const languageList = {
     "ar-SY": "العربية",

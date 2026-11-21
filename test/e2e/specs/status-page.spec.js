@@ -22,13 +22,6 @@ test.describe("Status Page", () => {
         const footerText = "This is footer text.";
         const refreshInterval = 30;
         const theme = "dark";
-        const googleAnalyticsId = "G-123";
-        const umamiAnalyticsScriptUrl = "https://umami.example.com/script.js";
-        const umamiAnalyticsWebsiteId = "606487e2-bc25-45f9-9132-fa8b065aad46";
-        const plausibleAnalyticsScriptUrl = "https://plausible.example.com/js/script.js";
-        const plausibleAnalyticsDomainsUrls = "one.com,two.com";
-        const matomoUrl = "https://matomoto.example.com";
-        const matomoSiteId = "123456789";
         const customCss = "body { background: rgb(0, 128, 128) !important; }";
         const descriptionText = "This is an example status page.";
         const incidentTitle = "Example Outage Incident";
@@ -80,10 +73,10 @@ test.describe("Status Page", () => {
         await page.getByTestId("refresh-interval-input").fill(String(refreshInterval));
         await page.getByTestId("theme-select").selectOption(theme);
         await page.getByTestId("show-tags-checkbox").uncheck();
-        await page.getByTestId("show-powered-by-checkbox").uncheck();
         await page.getByTestId("show-certificate-expiry-checkbox").uncheck();
-        await page.getByTestId("analytics-type-select").selectOption("google");
-        await page.getByTestId("analytics-id-input").fill(googleAnalyticsId);
+        // SkillHiive: no analytics fields and no "Show Powered By" toggle
+        await expect(page.getByTestId("analytics-type-select")).toHaveCount(0);
+        await expect(page.getByTestId("show-powered-by-checkbox")).toHaveCount(0);
         await page.getByTestId("custom-css-input").getByTestId("textarea").fill(customCss); // Prism
 
         // Add an incident
@@ -121,93 +114,71 @@ test.describe("Status Page", () => {
         await expect(page.getByTestId("incident-title")).toContainText(incidentTitle);
         await expect(page.getByTestId("incident-content")).toContainText(incidentContent);
         await expect(page.getByTestId("group-name")).toContainText(groupName);
-        await expect(page.getByTestId("powered-by")).toHaveCount(0);
 
-        await expect(page.getByTestId("monitor-name")).toHaveAttribute("href", monitorCustomUrl);
+        // SkillHiive: the credit line is always shown
+        await expect(page.getByTestId("powered-by")).toContainText("Built on Uptime Kuma");
 
-        await expect(page.getByTestId("update-countdown-text")).toContainText("00:");
-        const updateCountdown = Number(
-            (await page.getByTestId("update-countdown-text").textContent()).match(/(\d+):(\d+)/)[2]
-        );
-        expect(updateCountdown).toBeGreaterThanOrEqual(refreshInterval - 10); // can't be certain when the timer will start, so ensure it's within expected range
-        expect(updateCountdown).toBeLessThanOrEqual(refreshInterval);
+        // SkillHiive: a public row never links out, even with a clickable link set
+        await expect(page.getByTestId("monitor-name")).toContainText(monitorName);
+        await expect(page.getByTestId("monitor-name")).not.toHaveAttribute("href");
+
+        // SkillHiive: no refresh countdown
+        await expect(page.getByTestId("update-countdown-text")).toHaveCount(0);
 
         await expect(page.locator("body")).toHaveClass(theme);
-
-        // Add Google Analytics ID to head and verify
-        await page.waitForFunction(
-            () => {
-                return document.head.innerHTML.includes("https://www.googletagmanager.com/gtag/js?id=");
-            },
-            { timeout: 5000 }
-        );
-        expect(await page.locator("head").innerHTML()).toContain(googleAnalyticsId);
 
         const backgroundColor = await page.evaluate(() => window.getComputedStyle(document.body).backgroundColor);
         expect(backgroundColor).toEqual("rgb(0, 128, 128)");
 
         await screenshot(testInfo, page);
-        expect(await page.locator("head").innerHTML()).toContain(googleAnalyticsId);
 
-        // Flip the "Show Tags" and "Show Powered By" switches:
+        // Flip the "Show Tags" switch: the public row stays a dot, a name, a bar and a figure
         await page.getByTestId("edit-button").click();
         await expect(page.getByTestId("edit-sidebar")).toHaveCount(1);
         await page.getByTestId("show-tags-checkbox").setChecked(true);
-        await page.getByTestId("show-powered-by-checkbox").setChecked(true);
-
-        await screenshot(testInfo, page);
-
-        // Fill in umami analytics after editing
-        await page.getByTestId("analytics-type-select").selectOption("umami");
-        await page.getByTestId("analytics-script-url-input").fill(umamiAnalyticsScriptUrl);
-        await page.getByTestId("analytics-id-input").fill(umamiAnalyticsWebsiteId);
         await page.getByTestId("save-button").click();
-
         await expect(page.getByTestId("edit-sidebar")).toHaveCount(0);
-        await expect(page.getByTestId("powered-by")).toContainText("Powered by");
-
-        // Modified tag verification to check both tags
-        await expect(page.getByTestId("monitor-tag").filter({ hasText: tagValue })).toBeVisible();
-        await expect(page.getByTestId("monitor-tag").filter({ hasText: tagValue2 })).toBeVisible();
+        await expect(page.getByTestId("monitor-tag")).toHaveCount(0);
 
         await screenshot(testInfo, page);
+    });
 
-        expect(await page.locator("head").innerHTML()).toContain(umamiAnalyticsScriptUrl);
-        expect(await page.locator("head").innerHTML()).toContain(umamiAnalyticsWebsiteId);
+    test("public page sends nothing anywhere and stores nothing", async ({ page, context }) => {
+        test.setTimeout(60000);
 
-        await page.getByTestId("edit-button").click();
-        // Fill in plausible analytics after editing
-        await page.getByTestId("analytics-type-select").selectOption("plausible");
-        await page.getByTestId("analytics-script-url-input").fill(plausibleAnalyticsScriptUrl);
-        await page.getByTestId("analytics-id-input").fill(plausibleAnalyticsDomainsUrls);
+        await page.goto("./add-status-page");
+        await login(page);
+        await page.getByTestId("name-input").fill("Quiet");
+        await page.getByTestId("slug-input").fill("quiet");
+        await page.getByTestId("submit-button").click();
+        await page.waitForURL("/status/quiet?edit");
         await page.getByTestId("save-button").click();
-        await screenshot(testInfo, page);
-        await page.waitForFunction(
-            (scriptUrl) => {
-                return document.head.innerHTML.includes(scriptUrl);
-            },
-            plausibleAnalyticsScriptUrl,
-            { timeout: 5000 }
-        );
-        expect(await page.locator("head").innerHTML()).toContain(plausibleAnalyticsScriptUrl);
-        expect(await page.locator("head").innerHTML()).toContain(plausibleAnalyticsDomainsUrls);
+        await expect(page.getByTestId("edit-sidebar")).toHaveCount(0);
 
-        await page.getByTestId("edit-button").click();
-        // Fill in matomo analytics after editing
-        await page.getByTestId("analytics-type-select").selectOption("matomo");
-        await page.getByTestId("analytics-script-url-input").fill(matomoUrl);
-        await page.getByTestId("analytics-id-input").fill(matomoSiteId);
-        await page.getByTestId("save-button").click();
-        await screenshot(testInfo, page);
-        await page.waitForFunction(
-            (url) => {
-                return document.head.innerHTML.includes(url);
-            },
-            matomoUrl,
-            { timeout: 5000 }
-        );
-        expect(await page.locator("head").innerHTML()).toContain(matomoUrl);
-        expect(await page.locator("head").innerHTML()).toContain(matomoSiteId);
+        // A visitor: no session, nothing stored
+        await context.clearCookies();
+        await page.evaluate(() => {
+            localStorage.clear();
+            sessionStorage.clear();
+        });
+
+        const hosts = new Set();
+        page.on("request", (request) => hosts.add(new URL(request.url()).host));
+
+        await page.goto("./status/quiet");
+        await expect(page.getByTestId("overall-state")).toBeVisible();
+        await page.waitForTimeout(1000);
+
+        const origin = new URL(page.url()).host;
+        expect([...hosts].filter((host) => host && host !== origin)).toEqual([]);
+
+        const stored = await page.evaluate(async () => ({
+            local: Object.keys(localStorage),
+            session: Object.keys(sessionStorage),
+            cookie: document.cookie,
+            workers: (await navigator.serviceWorker.getRegistrations()).length,
+        }));
+        expect(stored).toEqual({ local: [], session: [], cookie: "", workers: 0 });
     });
 
     // @todo Test certificate expiry
@@ -295,7 +266,7 @@ test.describe("Status Page", () => {
         expect(rssContent).toContain("</rss>");
 
         // Verify RSS feed uses status page title as fallback (from issue #6217)
-        expect(rssContent).toContain("<title>Security Test RSS Feed</title>");
+        expect(rssContent).toContain("<title>Security Test</title>"); // SkillHiive: plain feed title
 
         // Verify RSS link uses the correct domain (not localhost hardcoded)
         expect(rssContent).toMatch(/<link>https?:\/\/[^<]+\/status\/security-test<\/link>/);

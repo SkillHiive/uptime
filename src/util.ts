@@ -26,7 +26,7 @@ export const isNode = typeof process !== "undefined" && process?.versions?.node;
  */
 const dayjs = isNode ? require("dayjs") : dayjsFrontend;
 
-export const appName = "Uptime Kuma";
+export const appName = "SkillHiive status"; // SkillHiive
 export const DOWN = 0;
 export const UP = 1;
 export const PENDING = 2;
@@ -141,11 +141,11 @@ const consoleLevelColors = {
  */
 export const badgeConstants = {
     naColor: "#999",
-    defaultUpColor: "#66c20a",
-    defaultWarnColor: "#eed202",
-    defaultDownColor: "#c2290a",
-    defaultPendingColor: "#f8a306",
-    defaultMaintenanceColor: "#1747f5",
+    defaultUpColor: "#22c55e", // SkillHiive: the accent
+    defaultWarnColor: "#f59e0b", // SkillHiive
+    defaultDownColor: "#dc2626", // SkillHiive
+    defaultPendingColor: "#f59e0b", // SkillHiive
+    defaultMaintenanceColor: "#76767f", // SkillHiive: neutral maintenance
     defaultPingColor: "blue", // as defined by badge-maker / shields.io
     defaultStyle: "flat",
     defaultPingValueSuffix: "ms",

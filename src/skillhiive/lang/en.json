@@ -1,0 +1,36 @@
+{
+    "All Systems Operational": "All up",
+    "Partially Degraded Service": "Some services down",
+    "Degraded Service": "All down",
+    "No Services": "No services yet",
+    "statusPageNothing": "No services yet",
+    "Powered by": "Built on",
+    "Past Incidents": "History",
+    "Load More": "Show more",
+    "Edit Status Page": "Edit",
+    "Go to Dashboard": "Dashboard",
+    "maintenanceStatus-under-maintenance": "Maintenance",
+    "skillhiive": {
+        "status": "status",
+        "allUp": "All up",
+        "down": "{0} down",
+        "maintenance": "Maintenance: {0}",
+        "noServices": "No services yet",
+        "updated": "updated {0}",
+        "started": "started {0}",
+        "range": "Range",
+        "history": "history",
+        "builtOn": "Built on Uptime Kuma",
+        "source": "Source",
+        "rss": "RSS",
+        "showMore": "Show more",
+        "state": {
+            "up": "up",
+            "down": "down",
+            "pending": "pending",
+            "degraded": "partly down",
+            "maintenance": "maintenance",
+            "none": "no data"
+        }
+    }
+}

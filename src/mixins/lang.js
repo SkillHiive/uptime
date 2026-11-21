@@ -1,5 +1,6 @@
 import { currentLocale } from "../i18n";
 import { setPageLocale, timeDurationFormatter } from "../util-frontend";
+import { onPublicPage } from "../skillhiive/public-path.js"; // SkillHiive
 const langModules = import.meta.glob("../lang/*.json");
 
 export default {
@@ -31,7 +32,10 @@ export default {
             let message = (await langModules["../lang/" + lang + ".json"]()).default;
             this.$i18n.setLocaleMessage(lang, message);
             this.$i18n.locale = lang;
-            localStorage.locale = lang;
+            // SkillHiive: the public page stores nothing in the visitor's browser
+            if (!onPublicPage()) {
+                localStorage.locale = lang;
+            }
             setPageLocale();
             timeDurationFormatter.updateLocale(lang);
         },

@@ -16,7 +16,7 @@ const dayjs_1 = require("dayjs");
 exports.isDev = process.env.NODE_ENV === "development";
 exports.isNode = typeof process !== "undefined" && ((_a = process === null || process === void 0 ? void 0 : process.versions) === null || _a === void 0 ? void 0 : _a.node);
 const dayjs = exports.isNode ? require("dayjs") : dayjs_1.default;
-exports.appName = "Uptime Kuma";
+exports.appName = "SkillHiive status"; // SkillHiive
 exports.DOWN = 0;
 exports.UP = 1;
 exports.PENDING = 2;
@@ -95,11 +95,11 @@ const consoleLevelColors = {
 };
 exports.badgeConstants = {
     naColor: "#999",
-    defaultUpColor: "#66c20a",
-    defaultWarnColor: "#eed202",
-    defaultDownColor: "#c2290a",
-    defaultPendingColor: "#f8a306",
-    defaultMaintenanceColor: "#1747f5",
+    defaultUpColor: "#22c55e", // SkillHiive: the accent
+    defaultWarnColor: "#f59e0b", // SkillHiive
+    defaultDownColor: "#dc2626", // SkillHiive
+    defaultPendingColor: "#f59e0b", // SkillHiive
+    defaultMaintenanceColor: "#76767f", // SkillHiive: neutral maintenance
     defaultPingColor: "blue",
     defaultStyle: "flat",
     defaultPingValueSuffix: "ms",

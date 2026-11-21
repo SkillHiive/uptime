@@ -1,10 +1,10 @@
 {
-    "name": "Uptime Kuma",
-    "short_name": "Uptime Kuma",
-    "description": "An easy-to-use self-hosted monitoring tool.",
-    "theme_color": "#5cdd8b",
+    "name": "SkillHiive status",
+    "short_name": "SkillHiive status",
+    "description": "Live uptime for SkillHiive.",
+    "theme_color": "#1f1f1f",
     "start_url": "/",
-    "background_color": "#fff",
+    "background_color": "#1f1f1f",
     "display": "standalone",
     "icons": [
         {

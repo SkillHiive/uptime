@@ -1,0 +1,56 @@
+/*
+ * SkillHiive: fonts and base styles shared by the admin and the public page.
+ * Poppins as the web app bundles it (Regular and Bold), the platform page canvas,
+ * monospace for labels and figures, one focus ring.
+ */
+@font-face {
+    font-family: popreg;
+    font-weight: 400;
+    font-display: swap;
+    src: url("./fonts/Poppins-Regular.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: popreg;
+    font-weight: 700;
+    font-display: swap;
+    src: url("./fonts/Poppins-Bold.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: popreg-bold;
+    font-display: swap;
+    src: url("./fonts/Poppins-Bold.ttf") format("truetype");
+}
+
+body,
+#app {
+    font-family:
+        popreg,
+        system-ui,
+        -apple-system,
+        "Segoe UI",
+        roboto,
+        sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+body.dark,
+body.light {
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text-primary);
+}
+
+.sh-mono {
+    font-family: var(--sh-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.sh-bold {
+    font-family: popreg-bold, popreg, system-ui, sans-serif;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-text-primary);
+    outline-offset: 2px;
+}

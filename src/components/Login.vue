@@ -96,11 +96,11 @@ export default {
     },
 
     mounted() {
-        document.title += " - Login";
+        document.title += " · Login"; // SkillHiive: no dashes as punctuation
     },
 
     unmounted() {
-        document.title = document.title.replace(" - Login", "");
+        document.title = document.title.replace(" · Login", ""); // SkillHiive
     },
 
     methods: {

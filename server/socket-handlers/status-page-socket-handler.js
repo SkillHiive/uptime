@@ -337,13 +337,10 @@ module.exports.statusPageSocketHandler = (socket) => {
             statusPage.show_only_last_heartbeat = config.showOnlyLastHeartbeat;
             statusPage.show_certificate_expiry = config.showCertificateExpiry;
             statusPage.modified_date = R.isoDateTime();
-            statusPage.analytics_id = config.analyticsId;
-            statusPage.analytics_script_url = config.analyticsScriptUrl;
-            const validAnalyticsTypes = ["google", "umami", "plausible", "matomo", "rybbit"];
-            if (config.analyticsType !== null && !validAnalyticsTypes.includes(config.analyticsType)) {
-                throw new Error("Invalid analytics type");
-            }
-            statusPage.analytics_type = config.analyticsType;
+            // SkillHiive: no analytics. Whatever the client sends, nothing is stored.
+            statusPage.analytics_id = null;
+            statusPage.analytics_script_url = null;
+            statusPage.analytics_type = null;
 
             await R.store(statusPage);
 
