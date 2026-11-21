@@ -48,7 +48,13 @@ Open `http://<tailscale ip>:3001` from a device on your Tailscale network.
 
 1. Create the admin account. Use a password from your password manager.
 2. Settings, General: Primary Base URL `https://status.skillhiive.com`.
-3. Add the monitors and a status page with the slug `skillhiive`. The main page redirects to it.
+3. Add the services and the `skillhiive` status page in one go. The script asks for the admin login, adds the monitors in `extra/skillhiive/services.json` that are not there yet, and puts them on the page. It is safe to run again after the list changes.
+
+   ```bash
+   docker compose exec -it uptime node extra/skillhiive/add-services.mjs --dry-run
+   docker compose exec -it uptime node extra/skillhiive/add-services.mjs
+   ```
+
 4. Add the owner's notifications.
 
 ## Updates

@@ -1,0 +1,49 @@
+{
+    "statusPage": {
+        "slug": "skillhiive",
+        "title": "SkillHiive status"
+    },
+    "defaults": {
+        "interval": 60,
+        "retryInterval": 30,
+        "maxretries": 2,
+        "timeout": 30
+    },
+    "groups": [
+        {
+            "name": "Site",
+            "monitors": [
+                {
+                    "name": "Site",
+                    "url": "https://skillhiive.com"
+                }
+            ]
+        },
+        {
+            "name": "App",
+            "monitors": [
+                {
+                    "name": "Cue sync API",
+                    "url": "https://www.skillhiive.com/api/cue",
+                    "note": "No health route yet: the function's own JSON 404 proves it answers. Switch to a health route when platform adds one.",
+                    "acceptedStatusCodes": ["404"],
+                    "keyword": "No such route"
+                }
+            ]
+        },
+        {
+            "name": "Rooms",
+            "monitors": [
+                {
+                    "name": "Rooms",
+                    "url": "https://rooms.skillhiive.com"
+                }
+            ]
+        }
+    ],
+    "later": [
+        "App: https://app.skillhiive.com once the domain split lands (no DNS on 2026-11-22).",
+        "Room tokens: the backend's public health route, once backend names it.",
+        "SkillHiive ID, docs and hosted Backstage, once each exists."
+    ]
+}
