@@ -28,7 +28,20 @@ Install Tailscale from [tailscale.com/download/linux](https://tailscale.com/down
 
 ## 3. DNS
 
-An `A` record for `status.skillhiive.com` pointing at the reserved public IP. DNS only, no proxy in front: a proxy would see every visitor.
+An `A` record for `status.skillhiive.com` pointing at the reserved public IP.
+
+status.skillhiive.com runs behind the Cloudflare proxy (owner, 2026-11-22), which hides the server's address and absorbs attacks. Cloudflare then sees every request, so turn off everything that adds to the page or reports on visitors:
+
+- SSL/TLS: **Full (strict)**. Caddy holds a real certificate, so Cloudflare can verify it. Flexible would loop with Caddy's HTTPS redirect.
+- Speed: **Rocket Loader off**. It rewrites scripts, and the page's content security policy blocks the result.
+- Scrape Shield: **Email Address Obfuscation off**. It injects a script.
+- Analytics: **Web Analytics off** for this host, no automatic beacon. **Zaraz off**.
+- Rules, Transform Rules, Modify Response Header, for `status.skillhiive.com`: **remove `NEL` and `Report-To`**. Cloudflare adds them by default, and they make visitors' browsers send error reports to Cloudflare.
+- Caching: leave the defaults. No "Cache Everything" rule: the status API must stay live.
+
+Optional, so the proxy really hides the server: in the VCN security list, allow 80 and 443 only from [Cloudflare's IP ranges](https://www.cloudflare.com/ips/) instead of `0.0.0.0/0`.
+
+Without the proxy (DNS only), visitors reach the server directly and none of the above applies.
 
 ## 4. Start it
 
