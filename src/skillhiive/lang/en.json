@@ -12,10 +12,18 @@
     "maintenanceStatus-under-maintenance": "Maintenance",
     "skillhiive": {
         "status": "status",
-        "allUp": "All up",
-        "down": "{0} down",
-        "maintenance": "Maintenance: {0}",
+        "nav": {
+            "status": "Status",
+            "history": "History"
+        },
         "noServices": "No services yet",
+        "headline": {
+            "up": "All {state}",
+            "down": "{names} {state}",
+            "pending": "{names} {state}",
+            "maintenance": "{state}: {names}",
+            "none": "{state}"
+        },
         "updated": "updated {0}",
         "started": "started {0}",
         "range": "Range",

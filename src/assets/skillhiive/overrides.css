@@ -18,8 +18,56 @@
     --sh-up: var(--sh-accent);
     --sh-down: var(--color-tint-danger);
     --sh-warn: var(--color-tint-warning);
-    --sh-maint: var(--color-text-tertiary);
+    /* Owner, 2026-11-22: maintenance is blue, the brand's sky (light) and skySoft (dark). */
+    --sh-maint: var(--color-tint-accent);
+    --sh-maint-text: var(--color-tint-accent);
     --sh-none: var(--color-bg-muted);
 
-    --sh-mono: ui-monospace, "SF Mono", sfmono-regular, menlo, monospace;
+    /* The landing page's type (skillhiive.com): Helvetica for headings, Martian Mono for text.
+       Martian Mono is used only when installed locally; the page never fetches a font from another host. */
+    --sh-display: helvetica, "Helvetica Neue", arial, sans-serif;
+    /* The landing page's reveal curve (platform apps/web/src/Layout.css, --ease-out). */
+    --sh-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --sh-mono: "Martian Mono", ui-monospace, "SF Mono", sfmono-regular, menlo, monospace;
+}
+
+/*
+ * The public page's landing look: ink, dot grid, noise, and state colours for text.
+ * Text versions of the state colours are darker in light mode, so large state words stay readable.
+ * Not in platform's tokens yet; asked platform in the chat on 2026-11-22.
+ */
+:root,
+.light {
+    --sh-ink: #0f0f12;
+    --sh-dot: rgb(214, 214, 218);
+    --sh-noise: 0.05;
+    --sh-glass: rgba(255, 255, 255, 0.62);
+    --sh-glass-border: rgba(15, 15, 18, 0.12);
+    --sh-up-text: #16a34a;
+    --sh-warn-text: #b45309;
+    --sh-down-text: #dc2626;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --sh-ink: #e8e0d5;
+        --sh-dot: rgb(48, 48, 48);
+        --sh-noise: 0.035;
+        --sh-glass: rgba(12, 15, 20, 0.13);
+        --sh-glass-border: #343434;
+        --sh-up-text: var(--sh-up);
+        --sh-warn-text: var(--sh-warn);
+        --sh-down-text: #ef4444;
+    }
+}
+
+.dark {
+    --sh-ink: #e8e0d5;
+    --sh-dot: rgb(48, 48, 48);
+    --sh-noise: 0.035;
+    --sh-glass: rgba(12, 15, 20, 0.13);
+    --sh-glass-border: #343434;
+    --sh-up-text: var(--sh-up);
+    --sh-warn-text: var(--sh-warn);
+    --sh-down-text: #ef4444;
 }

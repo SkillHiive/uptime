@@ -3,14 +3,22 @@
         SkillHiive: the heartbeat bar. Thin rounded bars, one per beat or bucket, newest on the right.
         Up beats use the accent at half strength and the newest at full; down and degraded at full;
         no data is a neutral tint. Hovering a bar shows its time, state and response time.
+        Bars grow in from left to right when they first render; the newest live beat pulses.
     -->
-    <div ref="bar" class="sh-beats" :class="{ dense: all && beats.length > 60 }" role="img" :aria-label="summary" @mouseleave="hide">
+    <div
+        ref="bar"
+        class="sh-beats"
+        :class="{ dense: all && beats.length > 60 }"
+        role="img"
+        :aria-label="summary"
+        @mouseleave="hide"
+    >
         <span
             v-for="(beat, index) in shown"
             :key="beat.key"
             class="sh-beat"
-            :class="'is-' + beat.state"
-            :style="{ opacity: beat.state === 'up' && index < shown.length - 1 ? 0.5 : 1 }"
+            :class="['is-' + beat.state, { old: index < shown.length - 1, newest: !all && index === shown.length - 1 }]"
+            :style="{ '--d': Math.round((index * 480) / shown.length) + 'ms' }"
             @mouseenter="beat.label ? show($event, beat) : hide()"
         ></span>
         <Teleport to="body">
@@ -126,16 +134,21 @@ export default {
     flex: 1;
     min-width: 0;
     border-radius: 2px;
+    background: var(--sh-none);
+    transform-origin: bottom;
+    animation: sh-beat-in 520ms var(--sh-ease-out) backwards;
+    animation-delay: var(--d, 0ms);
     transition:
-        filter var(--dur-hover) var(--ease-ui),
+        transform var(--dur-hover) var(--ease-ui),
+        opacity var(--dur-hover) var(--ease-ui),
         background-color var(--dur-hover) var(--ease-ui);
-
-    &:hover {
-        filter: brightness(1.3);
-    }
 
     &.is-up {
         background: var(--sh-up);
+
+        &.old {
+            opacity: 0.5;
+        }
     }
 
     &.is-down {
@@ -151,8 +164,86 @@ export default {
         background: var(--sh-maint);
     }
 
-    &.is-none {
-        background: var(--sh-none);
+    &.newest {
+        position: relative;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: -3px;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            animation: sh-beat-ring 2.4s var(--sh-ease-out) infinite;
+        }
+
+        &.is-up::after {
+            border-color: var(--sh-up);
+        }
+
+        &.is-down::after {
+            border-color: var(--sh-down);
+        }
+
+        &.is-pending::after {
+            border-color: var(--sh-warn);
+        }
+
+        &.is-maintenance::after {
+            border-color: var(--sh-maint);
+        }
+    }
+}
+
+@media (hover: hover) {
+    .sh-beats:hover .sh-beat:not(:hover) {
+        opacity: 0.35;
+    }
+
+    .sh-beats .sh-beat.is-up.old:hover,
+    .sh-beats .sh-beat:hover {
+        opacity: 1;
+        transform: scaleY(1.12);
+    }
+}
+
+@keyframes sh-beat-in {
+    from {
+        transform: scaleY(0);
+        opacity: 0;
+    }
+}
+
+@keyframes sh-beat-ring {
+    0% {
+        opacity: 0.8;
+        transform: scale(0.8);
+    }
+
+    80%,
+    100% {
+        opacity: 0;
+        transform: scale(1.35);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sh-beat {
+        animation-name: sh-beat-fade;
+    }
+
+    .sh-beat.newest::after {
+        animation: none;
+        opacity: 0;
+    }
+
+    .sh-beats .sh-beat:hover {
+        transform: none;
+    }
+}
+
+@keyframes sh-beat-fade {
+    from {
+        opacity: 0;
     }
 }
 </style>
@@ -168,8 +259,10 @@ export default {
     white-space: nowrap;
     padding: 8px 10px;
     border-radius: 12px;
-    border: 1px solid var(--color-border-subtle);
+    border: 1px solid var(--color-border-strong);
     background: var(--color-surface-raised);
+    font-family: var(--sh-mono);
+    font-variant-numeric: tabular-nums;
     box-shadow: var(--shadow-md);
     color: var(--color-text-primary);
     font-size: 11px;
