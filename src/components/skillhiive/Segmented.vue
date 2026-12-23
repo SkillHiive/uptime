@@ -156,8 +156,8 @@ export default {
     align-items: center;
     gap: 2px;
     overflow-x: auto;
-    padding: 4px;
-    border-radius: 999px;
+    padding: 3px;
+    border-radius: 10px;
     border: 1px solid var(--color-border-subtle);
     background: var(--color-surface-primary);
 }
@@ -171,11 +171,12 @@ export default {
     gap: 6px;
     white-space: nowrap;
     border: 0;
-    border-radius: 999px;
+    border-radius: 7px;
     background: none;
     cursor: pointer;
     padding: 8px 14px;
-    font-family: popreg-bold, popreg, system-ui, sans-serif;
+    font-family: var(--sh-sans);
+    font-weight: 500;
     font-size: 14px;
     line-height: 20px;
     color: var(--color-text-secondary);
@@ -194,8 +195,9 @@ export default {
 .sh-seg-pill {
     position: absolute;
     z-index: 0;
-    border-radius: 999px;
+    border-radius: 7px;
     background: var(--sh-pill);
+    box-shadow: 0 0 16px var(--sw-glow-strong);
     pointer-events: none;
     transition:
         left var(--dur-move) var(--ease-ui),

@@ -38,7 +38,7 @@ export function showStateOnFavicon(down) {
         context.drawImage(image, 0, 0, size, size);
         context.beginPath();
         context.arc(size - 13, 13, 12, 0, Math.PI * 2);
-        context.fillStyle = "#dc2626"; // --color-tint-danger
+        context.fillStyle = "#f0616d"; // --color-tint-danger
         context.fill();
         if (shown) {
             link.href = canvas.toDataURL("image/png");

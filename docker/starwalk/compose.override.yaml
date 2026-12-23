@@ -1,0 +1,27 @@
+# StarWalk: status.starwalk.tech, next to status.skillhiive.com on the same server.
+#
+# Put this file next to docker/skillhiive/compose.yaml. Docker Compose reads both on its own.
+# It adds a second, separate instance (own container, own data, own admin login) and gives Caddy
+# one more site. Nothing about the SkillHiive instance changes.
+#
+#   mkdir -p starwalk-data && sudo chown 1000:1000 starwalk-data
+
+services:
+  starwalk:
+    # Built from the `starwalk` branch.
+    image: ghcr.io/skillhiive/uptime:${STARWALK_TAG:-starwalk}
+    restart: unless-stopped
+    environment:
+      UPTIME_KUMA_DB_TYPE: sqlite
+      TZ: Asia/Kolkata
+    volumes:
+      - ./starwalk-data:/app/data
+    ports:
+      - "${ADMIN_BIND:-127.0.0.1}:3002:3001"
+
+  caddy:
+    depends_on:
+      - starwalk
+    command: caddy run --config /etc/caddy/starwalk/Caddyfile --adapter caddyfile
+    volumes:
+      - ./starwalk.Caddyfile:/etc/caddy/starwalk/Caddyfile:ro

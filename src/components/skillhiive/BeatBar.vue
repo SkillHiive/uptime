@@ -1,9 +1,9 @@
 <template>
     <!--
-        SkillHiive: the heartbeat bar. Thin rounded bars, one per beat or bucket, newest on the right.
-        Up beats use the accent at half strength and the newest at full; down and degraded at full;
-        no data is a neutral tint. Hovering a bar shows its time, state and response time.
-        Bars grow in from left to right when they first render; the newest live beat pulses.
+        StarWalk: the heartbeat bar as a dot matrix. One column of dots per beat or bucket, newest on the right.
+        Up is lit white dots, brighter for the newest; no data is unlit dots. Down is a solid column, so it
+        reads without its colour too. Hovering a column shows its time, state and response time.
+        Columns light up from left to right when they first render; the newest live beat glows.
     -->
     <div
         ref="bar"
@@ -28,7 +28,7 @@
 </template>
 
 <script>
-const MIN_WIDTH = 3;
+const MIN_WIDTH = 4;
 const GAP = 2;
 
 export default {
@@ -122,7 +122,7 @@ export default {
 .sh-beats {
     display: flex;
     gap: 2px;
-    height: 28px;
+    height: 30px;
     min-width: 0;
 
     &.dense {
@@ -130,114 +130,83 @@ export default {
     }
 }
 
+/* Five dots to a column, six pixels apart, as in the headline's matrix */
 .sh-beat {
+    --lit: var(--sh-none);
+
     flex: 1;
     min-width: 0;
-    border-radius: 2px;
-    background: var(--sh-none);
-    transform-origin: bottom;
-    animation: sh-beat-in 520ms var(--sh-ease-out) backwards;
+    background: radial-gradient(circle at center, var(--lit) 1.5px, transparent 2.1px) center / 100% 6px;
+    animation: sh-beat-in 620ms var(--sh-ease-out) backwards;
     animation-delay: var(--d, 0ms);
-    transition:
-        transform var(--dur-hover) var(--ease-ui),
-        opacity var(--dur-hover) var(--ease-ui),
-        background-color var(--dur-hover) var(--ease-ui);
+    transition: opacity var(--dur-hover) var(--ease-ui);
 
     &.is-up {
-        background: var(--sh-up);
+        --lit: var(--sh-up);
 
         &.old {
-            opacity: 0.5;
+            opacity: 0.62;
         }
-    }
-
-    &.is-down {
-        background: var(--sh-down);
     }
 
     &.is-pending,
     &.is-degraded {
-        background: var(--sh-warn);
+        --lit: var(--sh-warn);
     }
 
     &.is-maintenance {
-        background: var(--sh-maint);
+        --lit: var(--sh-maint);
+    }
+
+    &.is-down {
+        --lit: var(--sh-down);
+
+        border-radius: 2px;
+        background: linear-gradient(var(--lit), var(--lit)) center / min(4px, 100%) 100% no-repeat;
+        filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lit) 55%, transparent));
     }
 
     &.newest {
-        position: relative;
-
-        &::after {
-            content: "";
-            position: absolute;
-            inset: -3px;
-            border-radius: 4px;
-            border: 1px solid transparent;
-            animation: sh-beat-ring 2.4s var(--sh-ease-out) infinite;
-        }
-
-        &.is-up::after {
-            border-color: var(--sh-up);
-        }
-
-        &.is-down::after {
-            border-color: var(--sh-down);
-        }
-
-        &.is-pending::after {
-            border-color: var(--sh-warn);
-        }
-
-        &.is-maintenance::after {
-            border-color: var(--sh-maint);
-        }
+        animation:
+            sh-beat-in 620ms var(--sh-ease-out) var(--d, 0ms) backwards,
+            sh-beat-glow 2.4s ease-in-out 1.2s infinite;
     }
 }
 
 @media (hover: hover) {
     .sh-beats:hover .sh-beat:not(:hover) {
-        opacity: 0.35;
+        opacity: 0.3;
     }
 
-    .sh-beats .sh-beat.is-up.old:hover,
+    .sh-beats .sh-beat.old:hover,
     .sh-beats .sh-beat:hover {
         opacity: 1;
-        transform: scaleY(1.12);
+        filter: drop-shadow(0 0 5px var(--lit));
     }
 }
 
 @keyframes sh-beat-in {
     from {
-        transform: scaleY(0);
         opacity: 0;
+        transform: translateY(6px);
+    }
+
+    40% {
+        opacity: 1;
+        filter: brightness(1.6) drop-shadow(0 0 6px var(--lit));
     }
 }
 
-@keyframes sh-beat-ring {
-    0% {
-        opacity: 0.8;
-        transform: scale(0.8);
-    }
-
-    80%,
-    100% {
-        opacity: 0;
-        transform: scale(1.35);
+@keyframes sh-beat-glow {
+    50% {
+        filter: drop-shadow(0 0 5px var(--lit)) drop-shadow(0 0 2px var(--lit));
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .sh-beat {
-        animation-name: sh-beat-fade;
-    }
-
-    .sh-beat.newest::after {
-        animation: none;
-        opacity: 0;
-    }
-
-    .sh-beats .sh-beat:hover {
-        transform: none;
+    .sh-beat,
+    .sh-beat.newest {
+        animation: sh-beat-fade var(--dur-move) var(--ease-ui) backwards;
     }
 }
 
@@ -258,8 +227,8 @@ export default {
     pointer-events: none;
     white-space: nowrap;
     padding: 8px 10px;
-    border-radius: 12px;
-    border: 1px solid var(--color-border-strong);
+    border-radius: 8px;
+    border: 1px solid #2e2e2e;
     background: var(--color-surface-raised);
     font-family: var(--sh-mono);
     font-variant-numeric: tabular-nums;

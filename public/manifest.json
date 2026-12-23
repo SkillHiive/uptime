@@ -1,10 +1,10 @@
 {
-    "name": "SkillHiive status",
-    "short_name": "SkillHiive status",
-    "description": "Live uptime for SkillHiive.",
-    "theme_color": "#1f1f1f",
+    "name": "StarWalk status",
+    "short_name": "StarWalk status",
+    "description": "Live uptime for StarWalk.",
+    "theme_color": "#000000",
     "start_url": "/",
-    "background_color": "#1f1f1f",
+    "background_color": "#000000",
     "display": "standalone",
     "icons": [
         {

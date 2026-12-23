@@ -48,30 +48,8 @@ export default {
 
     computed: {
         theme() {
-            // As entry can be status page now, set forceStatusPageTheme to true to use status page theme
-            if (this.forceStatusPageTheme) {
-                if (this.statusPageTheme === "auto") {
-                    return this.system;
-                }
-                return this.statusPageTheme;
-            }
-
-            // Entry no need dark
-            if (this.path === "") {
-                return "light";
-            }
-
-            if (this.path.startsWith("/status-page") || this.path.startsWith("/status")) {
-                if (this.statusPageTheme === "auto") {
-                    return this.system;
-                }
-                return this.statusPageTheme;
-            } else {
-                if (this.userTheme === "auto") {
-                    return this.system;
-                }
-                return this.userTheme;
-            }
+            // StarWalk: the brand has one theme, black. The stored choices are ignored.
+            return "dark";
         },
 
         isDark() {
@@ -114,12 +92,8 @@ export default {
          * @returns {void}
          */
         updateThemeColorMeta() {
-            // SkillHiive: the page canvas, from the brand tokens
-            if (this.theme === "dark") {
-                document.querySelector("#theme-color").setAttribute("content", "#1f1f1f");
-            } else {
-                document.querySelector("#theme-color").setAttribute("content", "#ffffff");
-            }
+            // StarWalk: the page canvas
+            document.querySelector("#theme-color").setAttribute("content", "#000000");
         },
     },
 };

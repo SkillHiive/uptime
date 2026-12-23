@@ -21,7 +21,7 @@ test.describe("Status Page", () => {
         // Status Page
         const footerText = "This is footer text.";
         const refreshInterval = 30;
-        const theme = "dark";
+        const theme = "dark"; // StarWalk: the only theme
         const customCss = "body { background: rgb(0, 128, 128) !important; }";
         const descriptionText = "This is an example status page.";
         const incidentTitle = "Example Outage Incident";
@@ -71,7 +71,6 @@ test.describe("Status Page", () => {
         await page.getByTestId("description-input").fill(descriptionText);
         await page.getByTestId("footer-text-input").fill(footerText);
         await page.getByTestId("refresh-interval-input").fill(String(refreshInterval));
-        await page.getByTestId("theme-select").selectOption(theme);
         await page.getByTestId("show-tags-checkbox").uncheck();
         await page.getByTestId("show-certificate-expiry-checkbox").uncheck();
         // SkillHiive: no analytics fields and no "Show Powered By" toggle

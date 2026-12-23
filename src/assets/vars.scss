@@ -1,27 +1,27 @@
-// SkillHiive: Kuma's colours and curves mapped to the SkillHiive brand tokens
-// (src/assets/skillhiive/tokens.css). Bootstrap needs literal values at compile time,
+// StarWalk: Kuma's colours and curves mapped to the StarWalk theme
+// (src/assets/starwalk/theme.css). Bootstrap needs literal values at compile time,
 // so these repeat the token values; keep them in step when the tokens are re-vendored.
-$primary: #22c55e; // accent, G7
-$danger: #dc2626; // --color-tint-danger
-$warning: #f59e0b; // --color-tint-warning
-$maintenance: #76767f; // neutral, --color-text-tertiary (dark)
+$primary: #ffffff; // the white signal
+$danger: #f0616d; // --color-tint-danger
+$warning: #f5a524; // --color-tint-warning
+$maintenance: #52a8ff; // --sh-maint
 $link-color: #0f0f12; // --color-text-primary (light)
-$border-radius: 14px; // --radius-base
-$secondary-text: #94949f; // --color-text-tertiary (light)
+$border-radius: 8px; // the site's --radius
+$secondary-text: #8e8e8e; // --color-text-tertiary
 
-$highlight: #22c55e;
+$highlight: #ffffff;
 $highlight-white: #f4f4f6; // --color-bg-muted (light)
 
-$dark-font-color: #f5f5f8; // --color-text-primary (dark)
-$dark-font-color2: #0f0f12; // --color-text-onTint
-$dark-bg: #0e0e12; // --color-surface-primary (dark)
-$dark-bg2: #15151b; // --color-surface-secondary (dark)
-$dark-border-color: #343434; // --color-border-default (dark)
-$dark-header-bg: #0e0e12; // --color-surface-primary (dark)
+$dark-font-color: #ffffff; // --color-text-primary
+$dark-font-color2: #000000; // --color-text-onTint
+$dark-bg: #0a0a0c; // --color-surface-primary
+$dark-bg2: #17171a; // the site's --surface-muted
+$dark-border-color: #242427; // --color-border-default
+$dark-header-bg: #0a0a0c; // --color-surface-primary
 
 // One curve, as the platform feel kit: --ease-ui
 $easing-in: cubic-bezier(0.2, 0.8, 0.2, 1);
 $easing-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 $easing-in-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-$dropdown-border-radius: 12px; // --radius-md
+$dropdown-border-radius: 8px;

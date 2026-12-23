@@ -16,7 +16,7 @@ const dayjs_1 = require("dayjs");
 exports.isDev = process.env.NODE_ENV === "development";
 exports.isNode = typeof process !== "undefined" && ((_a = process === null || process === void 0 ? void 0 : process.versions) === null || _a === void 0 ? void 0 : _a.node);
 const dayjs = exports.isNode ? require("dayjs") : dayjs_1.default;
-exports.appName = "SkillHiive status"; // SkillHiive
+exports.appName = "StarWalk status"; // StarWalk
 exports.DOWN = 0;
 exports.UP = 1;
 exports.PENDING = 2;

@@ -251,7 +251,7 @@ optgroup {
 
 // Dark Theme override here
 .dark {
-    background-color: #090c10;
+    background-color: #000000; // StarWalk
     color: $dark-font-color;
 
     mark,
@@ -329,7 +329,7 @@ optgroup {
     }
 
     .table-hover > tbody > tr:hover > * {
-        --bs-table-accent-bg: #070a10;
+        --bs-table-accent-bg: #{$dark-bg2}; // StarWalk
         color: $dark-font-color;
     }
 

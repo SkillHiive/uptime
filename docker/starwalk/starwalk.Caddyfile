@@ -1,0 +1,32 @@
+# StarWalk: the public side of status.starwalk.tech, added to the SkillHiive site.
+#
+# Same rules as docker/skillhiive/Caddyfile: only what visitors need, no dashboard, no login,
+# no Socket.IO and no access log. The owner reaches the dashboard on port 3002 over Tailscale.
+
+import /etc/caddy/Caddyfile
+
+status.starwalk.tech {
+	encode zstd gzip
+
+	redir / /status/starwalk 302
+
+	@public {
+		path /status /status/* /api/status-page/* /api/badge/* /api/entry-page
+		path /assets/* /upload/*
+		path /icon.svg /icon.png /icon-192x192.png /icon-512x512.png /apple-touch-icon.png /favicon.ico
+		path /manifest.json /robots.txt
+	}
+
+	handle @public {
+		reverse_proxy starwalk:3001
+	}
+
+	handle {
+		respond 404
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}

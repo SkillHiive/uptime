@@ -1,0 +1,40 @@
+{
+    "statusPage": {
+        "slug": "starwalk",
+        "title": "StarWalk status"
+    },
+    "defaults": {
+        "interval": 60,
+        "retryInterval": 30,
+        "maxretries": 2,
+        "timeout": 30
+    },
+    "groups": [
+        {
+            "name": "Website",
+            "monitors": [
+                {
+                    "name": "Website",
+                    "url": "https://starwalk.tech"
+                }
+            ]
+        },
+        {
+            "name": "StarWalk CA",
+            "monitors": [
+                {
+                    "name": "CA installer",
+                    "url": "https://getca.starwalk.tech",
+                    "keyword": "#!/",
+                    "interval": 300
+                },
+                {
+                    "name": "Node installer",
+                    "url": "https://getca.starwalk.tech/node",
+                    "keyword": "#!/",
+                    "interval": 300
+                }
+            ]
+        }
+    ]
+}

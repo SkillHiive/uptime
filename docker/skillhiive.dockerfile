@@ -31,8 +31,8 @@ FROM $BASE_IMAGE AS release
 WORKDIR /app
 
 LABEL org.opencontainers.image.source="https://github.com/SkillHiive/uptime" \
-      org.opencontainers.image.title="SkillHiive status" \
-      org.opencontainers.image.description="Live uptime for SkillHiive. Built on Uptime Kuma." \
+      org.opencontainers.image.title="StarWalk status" \
+      org.opencontainers.image.description="Live uptime for StarWalk. Built on Uptime Kuma." \
       org.opencontainers.image.licenses="MIT"
 
 ENV UPTIME_KUMA_IS_CONTAINER=1

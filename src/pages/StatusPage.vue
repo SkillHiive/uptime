@@ -55,15 +55,7 @@
                     </div>
                 </div>
 
-                <div class="my-3">
-                    <label for="switch-theme" class="form-label">{{ $t("Theme") }}</label>
-                    <select id="switch-theme" v-model="config.theme" class="form-select" data-testid="theme-select">
-                        <option value="auto">{{ $t("Auto") }}</option>
-                        <option value="light">{{ $t("Light") }}</option>
-                        <option value="dark">{{ $t("Dark") }}</option>
-                    </select>
-                </div>
-
+                <!-- StarWalk: one theme, black, so the light and dark choice is gone. -->
                 <div class="my-3 form-check form-switch">
                     <input
                         id="showTags"
@@ -1548,6 +1540,7 @@ footer {
         font-size: 20px;
         left: -14px;
         background-color: white;
+        color: $dark-font-color2; // StarWalk
         padding: 5px;
         border-radius: 10px;
         cursor: pointer;
@@ -1644,7 +1637,7 @@ footer {
 }
 
 .dark .shadow-box {
-    background-color: #0d1117;
+    background-color: $dark-bg; // StarWalk
 }
 
 .status-maintenance {

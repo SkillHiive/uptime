@@ -26,7 +26,7 @@ export const isNode = typeof process !== "undefined" && process?.versions?.node;
  */
 const dayjs = isNode ? require("dayjs") : dayjsFrontend;
 
-export const appName = "SkillHiive status"; // SkillHiive
+export const appName = "StarWalk status"; // StarWalk
 export const DOWN = 0;
 export const UP = 1;
 export const PENDING = 2;

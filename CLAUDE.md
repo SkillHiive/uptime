@@ -4,6 +4,8 @@ SkillHiive's public status page at `status.skillhiive.com`: a SkillHiive fork of
 
 The global rules in `../CLAUDE.md` and `../docs/brief.md` apply here. The name is SkillHiive, two i's. This agent runs in a Claude desktop session (G15), opened at `~/Documents/skillhiive/uptime`, so the browser pane is available for checking the page.
 
+**The `starwalk` branch** (owner, 2026-12-23) carries StarWalk's look instead of SkillHiive's: `src/assets/starwalk/` (theme, fonts, slats), `src/components/starwalk/` (`DotField.vue`, `Slats.vue`), and the restyled `src/components/skillhiive/`. Its rules come from `~/Documents/brand-studio/brands/starwalk/BRAND.md`: black only, white means up, colour only when something is not up. Where this file says green, yellow, Poppins or light mode, that is `main`'s SkillHiive look. Do not mix the two brands.
+
 ## Start here
 
 1. `../status/uptime.md`: where things stand and what waits on the owner.

@@ -1,0 +1,113 @@
+/*
+ * StarWalk: the brand theme, on top of the vendored SkillHiive tokens.
+ *
+ * Source: starwalk.tech (~/starwalk-website/src/app.css, :root) and StarWalk Horizon's own
+ * state colours (src/lib/screens/horizon/product.css), read 2026-12-23. The brand rules are
+ * brand-studio's brands/starwalk/BRAND.md: black ground, white light as the signal, no accent
+ * colour. Change a value here only after the site changes.
+ *
+ * StarWalk has no light theme, so every mode gets the same values.
+ */
+:root,
+.dark,
+.light {
+    color-scheme: dark;
+
+    /* Ground, surfaces and lines */
+    --color-bg-canvas: #000000;
+    --color-bg-primary: #000000;
+    --color-bg-elevated: #0a0a0c;
+    --color-bg-muted: #28282a;
+    --color-surface-primary: #0a0a0c;
+    --color-surface-secondary: #0a0a0c;
+    --color-surface-raised: #101012;
+    --color-surface-sunken: #000000;
+    --color-border-subtle: #242427;
+    --color-border-strong: rgba(255, 255, 255, 0.35);
+    --color-border-default: #242427;
+    --color-border-primary: #ffffff;
+    --color-border-focus: #ffffff;
+    --color-overlay-press: #141414;
+
+    /* Text */
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #c8c8c8;
+    --color-text-tertiary: #8e8e8e;
+    --color-text-inverse: #000000;
+    --color-text-onTint: #000000;
+
+    /* The signal is white light; there is no accent colour */
+    --color-tint-primary: #ffffff;
+    --color-tint-primaryStrong: #ffffff;
+    --color-tint-primarySoft: #c8c8c8;
+    --color-brand-primary: #ffffff;
+    --sw-glow: rgba(255, 255, 255, 0.15);
+    --sw-glow-strong: rgba(255, 255, 255, 0.32);
+    --sw-cta-glow: 0 0 0 1px rgba(255, 255, 255, 0.15), 0 0 22px rgba(255, 255, 255, 0.32);
+
+    /* States. Up is the white signal; colour appears only when something is not up. */
+    --color-tint-success: #ffffff;
+    --color-tint-warning: #f5a524;
+    --color-tint-danger: #f0616d;
+    --color-tint-accent: #52a8ff;
+    --sh-accent: #ffffff;
+    --sh-up: #ffffff;
+    --sh-down: #f0616d;
+    --sh-warn: #f5a524;
+    --sh-maint: #52a8ff;
+    --sh-none: #28282a;
+    --sh-up-text: #ffffff;
+    --sh-down-text: #f0616d;
+    --sh-warn-text: #f5a524;
+    --sh-maint-text: #52a8ff;
+
+    /* The chosen option is a white key, like the site's main button */
+    --sh-pill: #ffffff;
+    --sh-on-pill: #000000;
+    --sh-ink: #ffffff;
+
+    /* Type: dot matrix for the headline, Geist for text, Geist Mono for figures */
+    --sh-display: "Geist Pixel Circle", ui-monospace, monospace;
+    --sh-sans: "Geist Variable", "Segoe UI", system-ui, sans-serif;
+    --sh-mono: "Geist Mono Variable", ui-monospace, "SF Mono", menlo, monospace;
+
+    /* The site's curves: --ease-spec for entrances, --ease-in-out for slow drift */
+    --sh-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --sw-ease-drift: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@font-face {
+    font-family: "Geist Pixel Circle";
+    font-weight: 400;
+    font-display: swap;
+    src: url("./fonts/GeistPixel-Circle.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Geist Variable";
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("./fonts/geist-variable-latin.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Geist Mono Variable";
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("./fonts/geist-mono-variable-latin.woff2") format("woff2");
+}
+
+body,
+#app {
+    font-family: var(--sh-sans);
+}
+
+.sh-bold {
+    font-family: var(--sh-sans);
+    font-weight: 600;
+}
+
+::selection {
+    background: #ffffff;
+    color: #000000;
+}

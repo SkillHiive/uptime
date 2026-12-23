@@ -2,13 +2,29 @@
     <!--
         SkillHiive: the public status page, as visitors see it.
         Edit mode stays upstream's (src/pages/StatusPage.vue). Design: docs/uptime-ui-plan.md.
-        The landing page's look (skillhiive.com) on the page's own content: a row is a dot, a name, a bar and a figure.
+        StarWalk's look (starwalk.tech) on the page's own content: a row is a dot, a name, a bar and a figure.
+        White is up. Colour appears only when something is not.
     -->
     <div class="sh-status" :class="'is-state-' + overall.kind">
-        <div class="sh-backdrop" aria-hidden="true"></div>
-        <div class="sh-noise" aria-hidden="true"></div>
+        <Slats :color="stateColor" />
+        <DotField :color="stateColor" :pulse="updatedAt + overall.kind" />
 
         <nav class="sh-nav" :aria-label="config.title">
+            <a class="sh-brand" href="https://starwalk.tech" aria-label="StarWalk">
+                <!-- The owner's mark, path for path, without its black tile -->
+                <svg viewBox="150 120 700 760" aria-hidden="true">
+                    <path
+                        fill="#f8f8f9"
+                        d="m467.5,855.91l-258.31-149.15c-20.61-11.9-33.3-33.89-33.3-57.69l.08-298.08c0-23.8,12.71-45.78,33.33-57.67l258.39-149c20.6-11.88,45.97-11.87,66.57.02l258.31,149.15c20.61,11.9,33.3,33.89,33.3,57.69l-.08,298.08c0,23.8-12.71,45.78-33.33,57.67l-258.39,149c-20.6,11.88-45.97,11.87-66.57-.02Z"
+                    />
+                    <g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="25.11">
+                        <path d="m705.89,381.93l-125.89,66.24c-40.81,16.95-81-1.88-78.48-43.45v-140.51" />
+                        <path d="m295.89,381.93l130.6,83.51c31.51,25.34,32.89,60.96-6.25,86.89l-122.46,64.43" />
+                        <path d="m502.46,736.05v-149.43c7.57-43.54,47.63-60.53,85.39-43.95l116.78,74.09" />
+                    </g>
+                </svg>
+                <span class="sh-brand-word" aria-hidden="true">STARWALK</span>
+            </a>
             <a class="sh-nav-item is-on ui-press" :href="'/status/' + slug" aria-current="page">
                 <svg viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true">
                     <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
@@ -50,6 +66,8 @@
                     :keypath="'skillhiive.headline.' + overall.kind"
                     tag="h1"
                     class="sh-headline"
+                    :class="{ long: overall.names.length > 22 }"
+                    :style="{ '--word': longestWord }"
                     data-testid="overall-state"
                     aria-live="polite"
                     scope="global"
@@ -174,7 +192,7 @@
             <section v-if="pastIncidents.length > 0" id="history" class="sh-history ui-rise">
                 <h2 class="sh-label is-none">
                     <i></i>
-                    {{ $t("skillhiive.history") }}
+                    {{ $t("skillhiive.nav.history") }}
                 </h2>
                 <div class="sh-card">
                     <div v-for="incident in pastIncidents" :key="'h' + incident.id" class="sh-history-item">
@@ -223,6 +241,8 @@ import { DOWN, MAINTENANCE, PENDING, UP } from "../../util.ts";
 import MaintenanceTime from "../MaintenanceTime.vue";
 import BeatBar from "./BeatBar.vue";
 import Segmented from "./Segmented.vue";
+import DotField from "../starwalk/DotField.vue";
+import Slats from "../starwalk/Slats.vue";
 
 const STATE_OF = {
     [DOWN]: "down",
@@ -232,6 +252,9 @@ const STATE_OF = {
 };
 
 const RANGES = ["24h", "7d", "30d", "90d"];
+
+// The light behind the page, by overall state: the theme's --sh-* values (src/assets/starwalk/theme.css).
+const LIGHT = { down: "#f0616d", pending: "#f5a524", maintenance: "#52a8ff" };
 
 const RANK = { none: 0, up: 1, pending: 2, maintenance: 3, down: 4 };
 
@@ -245,7 +268,7 @@ function worstState(states) {
 }
 
 export default {
-    components: { BeatBar, MaintenanceTime, Segmented },
+    components: { BeatBar, DotField, MaintenanceTime, Segmented, Slats },
     props: {
         slug: { type: String, required: true },
         config: { type: Object, required: true },
@@ -269,6 +292,19 @@ export default {
     computed: {
         updatedAt() {
             return this.lastUpdateTime ? this.lastUpdateTime.format("HH:mm") : "";
+        },
+
+        /**
+         * Letters in the headline's longest word, so its size never breaks a word in two
+         * @returns {number} Letters, with one spare for a comma or colon
+         */
+        longestWord() {
+            const words = `${this.overall.names} ${this.overall.word}`.split(/\s+/);
+            return Math.max(...words.map((word) => word.length)) + 1;
+        },
+
+        stateColor() {
+            return LIGHT[this.overall.kind] ?? "#ffffff";
         },
 
         descriptionHtml() {
@@ -514,104 +550,44 @@ body:has(.sh-status) {
     --ct: var(--sh-maint-text);
 }
 
-.is-none,
-.is-info {
+.is-none {
     --c: var(--sh-none);
     --ct: var(--color-text-tertiary);
 }
 
 .is-info {
     --c: var(--color-text-tertiary);
+    --ct: var(--color-text-tertiary);
 }
 
 .sh-status {
     --state: var(--sh-up);
-    --state-text: var(--sh-up-text);
 
     position: relative;
     color: var(--color-text-primary);
-    font-family: var(--sh-mono);
-    font-size: 13px;
-    line-height: 1.65;
+    font-family: var(--sh-sans);
+    font-size: 14px;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
 
     &.is-state-down {
         --state: var(--sh-down);
-        --state-text: var(--sh-down-text);
     }
 
     &.is-state-pending {
         --state: var(--sh-warn);
-        --state-text: var(--sh-warn-text);
     }
 
     &.is-state-maintenance {
         --state: var(--sh-maint);
-        --state-text: var(--sh-maint-text);
     }
 
     &.is-state-none {
         --state: var(--color-text-tertiary);
-        --state-text: var(--color-text-secondary);
     }
 }
 
-/* The landing page's effects: dot grid, a glow in the state colour, noise. No content. */
-.sh-backdrop {
-    position: fixed;
-    inset: 0 0 auto;
-    height: 560px;
-    pointer-events: none;
-    background-image: radial-gradient(var(--sh-dot) 0.5px, transparent 0);
-    background-size: 20px 20px;
-    background-position: -19px -19px;
-    mask-image: linear-gradient(to bottom, #000 30%, transparent);
-
-    &::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(
-            ellipse 55% 70% at 22% 40%,
-            color-mix(in srgb, var(--state) 14%, transparent),
-            transparent 70%
-        );
-        transition: background 600ms var(--ease-ui);
-    }
-}
-
-.sh-noise {
-    position: fixed;
-    inset: -50%;
-    z-index: 60;
-    pointer-events: none;
-    opacity: var(--sh-noise);
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    animation: sh-noise 0.15s steps(1) infinite;
-}
-
-@keyframes sh-noise {
-    0% {
-        transform: translate(0, 0);
-    }
-
-    25% {
-        transform: translate(-2%, -1%);
-    }
-
-    50% {
-        transform: translate(1%, 2%);
-    }
-
-    75% {
-        transform: translate(2%, -2%);
-    }
-
-    100% {
-        transform: translate(-1%, 1%);
-    }
-}
-
-/* Nav: the app's glass block, the yellow pill */
+/* Nav: the site's bar, with its sliding cell behind the current page */
 .sh-nav {
     position: fixed;
     top: 16px;
@@ -621,28 +597,63 @@ body:has(.sh-status) {
     display: flex;
     align-items: center;
     gap: 2px;
-    padding: 4px;
-    border-radius: 22px;
-    border: 0.5px solid var(--sh-glass-border);
-    background: var(--sh-glass);
-    backdrop-filter: blur(8px);
+    width: min(816px, 100% - 32px);
+    min-height: 52px;
+    padding: 8px 9px 8px 12px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.72);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(20px) saturate(150%);
     /* stylelint-disable-next-line property-no-vendor-prefix -- Safari 17 needs the prefix for the glass */
-    -webkit-backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    animation: sw-slide-down 700ms var(--sh-ease-out) backwards;
+}
+
+@keyframes sw-slide-down {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -24px);
+    }
+}
+
+.sh-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    margin-right: auto;
+    border-radius: 8px;
+    text-decoration: none;
+
+    svg {
+        width: 28px;
+        height: 30px;
+    }
+}
+
+.sh-brand-word {
+    font-family: var(--sh-mono);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.3em;
+    color: var(--color-text-primary);
 }
 
 .sh-nav-item {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 6px 12px;
-    border: 0;
-    border-radius: 18px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
     background: none;
-    font-family: var(--sh-mono);
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 18px;
-    color: var(--color-text-primary);
+    font-family: var(--sh-sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #a1a1a1;
     text-decoration: none;
     white-space: nowrap;
 
@@ -656,14 +667,14 @@ body:has(.sh-status) {
         stroke-linejoin: round;
     }
 
-    &:not(.is-on):hover {
+    &:hover {
         color: var(--color-text-primary);
-        background: var(--color-overlay-press);
     }
 
     &.is-on {
-        background: var(--sh-pill);
-        color: var(--sh-on-pill);
+        border-color: var(--color-border-subtle);
+        background: #141414;
+        color: var(--color-text-primary);
     }
 }
 
@@ -672,36 +683,54 @@ body:has(.sh-status) {
     z-index: 1;
     max-width: 816px;
     margin: 0 auto;
-    padding-top: 116px;
+    padding-top: clamp(136px, 21vh, 190px);
+    text-align: left;
+
+    > header {
+        text-align: center;
+    }
+}
+
+/* The site's entrance: rise, settle, come into focus */
+.ui-rise {
+    animation: sw-reveal 850ms var(--sh-ease-out) backwards;
+}
+
+@keyframes sw-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+        filter: blur(6px);
+    }
 }
 
 /* Overall state */
 .sh-eyebrow {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    font-size: 11px;
+    gap: 14px;
+    font-size: 13px;
+    font-weight: 500;
     line-height: 16px;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
     color: var(--color-text-secondary);
 }
 
 .sh-pulse {
     position: relative;
     flex: none;
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--c, var(--state));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c, var(--state)) 16%, transparent);
     transition: background-color 400ms var(--ease-ui);
 
     &::after {
         content: "";
         position: absolute;
         inset: -5px;
-        border-radius: 50%;
         border: 1px solid var(--c, var(--state));
+        border-radius: 50%;
         opacity: 0;
         animation: sh-ring 2.6s var(--sh-ease-out) infinite;
     }
@@ -721,19 +750,29 @@ body:has(.sh-status) {
 }
 
 .sh-headline {
-    margin: 18px 0 0;
+    /* The matrix face is 0.54em a letter; the column is 816px at most. */
+    --fit: calc((min(100vw, 848px) - 40px) / (var(--word, 4) * 0.54));
+
+    margin: 20px 0 0;
     font-family: var(--sh-display);
-    font-weight: 900;
-    font-size: clamp(2.6rem, 7.4vw, 4.8rem);
-    line-height: 0.92;
-    letter-spacing: -0.03em;
+    font-weight: 400;
+    font-size: min(var(--fit), clamp(3.4rem, 11vw, 6.6rem));
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
     color: var(--sh-ink);
 
+    &.long {
+        font-size: min(var(--fit), clamp(2.2rem, 6.4vw, 3.9rem));
+        line-height: 1.12;
+    }
+
     em {
-        font-style: italic;
-        padding-right: 0.05em;
-        color: var(--state-text);
-        transition: color 400ms var(--ease-ui);
+        font-style: normal;
+        color: var(--state);
+        text-shadow: 0 0 34px color-mix(in srgb, var(--state) 45%, transparent);
+        transition: color 600ms var(--sh-ease-out);
     }
 }
 
@@ -743,73 +782,75 @@ body:has(.sh-status) {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
-    margin-top: 30px;
+    margin-top: clamp(56px, 11vh, 104px);
 }
 
 .sh-when {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--color-text-tertiary);
-    font-variant-numeric: tabular-nums;
 
     b {
+        font-family: var(--sh-mono);
+        font-size: 12.5px;
         font-weight: 500;
+        font-variant-numeric: tabular-nums;
         color: var(--color-text-secondary);
     }
 }
 
 .sh-tick {
-    animation: sh-tick 700ms ease;
+    animation: sh-tick 900ms ease;
 }
 
 @keyframes sh-tick {
     35% {
-        color: var(--state-text);
+        color: var(--state);
+        text-shadow: 0 0 12px var(--state);
     }
 }
 
 /* Incident and maintenance notices */
 .sh-notice {
-    margin-top: 24px;
-    padding: 16px 22px;
-    border-radius: 20px;
-    border: 1px solid color-mix(in srgb, var(--c) 40%, var(--color-border-subtle));
-    background: color-mix(in srgb, var(--c) 6%, var(--color-surface-secondary));
+    margin-top: 16px;
+    padding: 16px 20px;
+    border: 1px solid color-mix(in srgb, var(--c) 42%, var(--color-border-subtle));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--c) 7%, rgba(10, 10, 12, 0.86));
 }
 
 .sh-notice-top {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 14px;
+    padding-left: 4px;
 }
 
 .sh-notice-title {
     margin: 0;
-    font-family: var(--sh-display);
-    font-weight: 800;
-    font-size: 19px;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
-    color: var(--sh-ink);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
 }
 
 .sh-notice-body {
     margin-top: 6px;
-    padding-left: 16px;
-    font-size: 12.5px;
+    padding-left: 25px;
     color: var(--color-text-secondary);
 }
 
 .sh-notice-meta {
     margin-top: 10px;
-    padding-left: 16px;
-    font-size: 11px;
+    padding-left: 25px;
+    font-family: var(--sh-mono);
+    font-size: 12px;
     color: var(--color-text-tertiary);
     font-variant-numeric: tabular-nums;
 }
 
 .sh-description {
     margin-top: 24px;
-    font-size: 12.5px;
     color: var(--color-text-secondary);
 }
 
@@ -817,13 +858,13 @@ body:has(.sh-status) {
 .sh-groups {
     display: flex;
     flex-direction: column;
-    gap: 28px;
-    margin-top: 44px;
+    gap: 30px;
+    margin-top: 26px;
 
     > div {
         display: flex;
         flex-direction: column;
-        gap: 28px;
+        gap: 30px;
     }
 }
 
@@ -831,37 +872,42 @@ body:has(.sh-status) {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin: 0 0 10px 4px;
-    font-family: var(--sh-mono);
-    font-size: 11px;
-    font-weight: 700;
+    margin: 0 0 10px 2px;
+    font-size: 13px;
+    font-weight: 500;
     line-height: 16px;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
+    letter-spacing: -0.01em;
     color: var(--color-text-tertiary);
 
+    /* A row says its own state; a group only marks trouble. */
     i {
+        display: none;
         width: 6px;
         height: 6px;
         border-radius: 50%;
         background: var(--c);
-        transition: background-color 400ms var(--ease-ui);
+    }
+
+    &.is-down i,
+    &.is-pending i,
+    &.is-maintenance i {
+        display: block;
     }
 }
 
 .sh-card {
     overflow: hidden;
     border: 1px solid var(--color-border-subtle);
-    border-radius: 20px;
-    background: var(--color-surface-secondary);
+    border-radius: 12px;
+    background: rgba(10, 10, 12, 0.86);
 }
 
 .sh-row {
     display: grid;
-    grid-template-columns: 8px minmax(110px, 190px) minmax(0, 1fr) 64px;
+    grid-template-columns: 8px minmax(110px, 180px) minmax(0, 1fr) 66px;
     align-items: center;
     gap: 16px;
-    padding: 18px 22px;
+    padding: 17px 20px;
     transition: background-color var(--dur-hover) var(--ease-ui);
 
     & + & {
@@ -869,15 +915,22 @@ body:has(.sh-status) {
     }
 
     &:hover {
-        background: color-mix(in srgb, var(--color-text-primary) 3%, transparent);
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    &.is-down,
+    &.is-pending,
+    &.is-maintenance {
+        background: linear-gradient(90deg, color-mix(in srgb, var(--c) 9%, transparent), transparent 46%);
     }
 }
 
 .sh-dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--c, var(--sh-none));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--c, transparent) 60%, transparent);
     transition: background-color 400ms var(--ease-ui);
 }
 
@@ -885,16 +938,17 @@ body:has(.sh-status) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-family: var(--sh-display);
-    font-weight: 700;
     font-size: 15px;
-    letter-spacing: -0.01em;
-    color: var(--sh-ink);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--color-text-primary);
 }
 
 .sh-figure {
     text-align: right;
-    font-size: 12.5px;
+    font-family: var(--sh-mono);
+    font-size: 13px;
+    letter-spacing: 0;
     color: var(--color-text-primary);
     font-variant-numeric: tabular-nums;
 }
@@ -907,13 +961,14 @@ body:has(.sh-status) {
 /* History */
 .sh-history {
     margin-top: 56px;
+    scroll-margin-top: 92px;
 }
 
 .sh-history-item {
     display: grid;
     grid-template-columns: 64px minmax(0, 1fr);
     gap: 16px;
-    padding: 16px 22px;
+    padding: 16px 20px;
 
     & + & {
         border-top: 1px solid var(--color-border-subtle);
@@ -922,25 +977,25 @@ body:has(.sh-status) {
 
 .sh-history-date {
     padding-top: 2px;
-    font-size: 11.5px;
+    font-family: var(--sh-mono);
+    font-size: 12px;
     color: var(--color-text-tertiary);
     font-variant-numeric: tabular-nums;
 }
 
 .sh-history-title {
     display: block;
-    font-family: var(--sh-display);
-    font-weight: 700;
     font-size: 15px;
-    letter-spacing: -0.01em;
-    color: var(--sh-ink);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--color-text-primary);
 }
 
 .sh-history-text {
     display: block;
     margin-top: 2px;
-    font-size: 12px;
-    color: var(--color-text-secondary);
+    font-size: 13px;
+    color: var(--color-text-tertiary);
 }
 
 .sh-more {
@@ -950,18 +1005,18 @@ body:has(.sh-status) {
 }
 
 .sh-btn {
-    padding: 7px 16px;
-    border-radius: 999px;
-    border: 1px solid var(--color-border-strong);
-    background: none;
-    font-family: var(--sh-mono);
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--color-text-secondary);
+    padding: 8px 18px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.5);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-tertiary);
 
     &:not(:disabled):hover {
+        border-color: var(--color-border-strong);
+        background: rgba(255, 255, 255, 0.04);
         color: var(--color-text-primary);
-        border-color: var(--color-text-primary);
     }
 }
 
@@ -971,7 +1026,7 @@ body:has(.sh-status) {
     padding: 26px 0 44px;
     border-top: 1px solid var(--color-border-subtle);
     text-align: center;
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--color-text-tertiary);
 }
 
@@ -1002,8 +1057,7 @@ body:has(.sh-status) {
     }
 
     .sh-nav-item {
-        padding: 6px 10px;
-        font-size: 12px;
+        padding: 0 10px;
     }
 
     .sh-hide-sm {
@@ -1011,15 +1065,19 @@ body:has(.sh-status) {
     }
 
     .sh-main {
-        padding-top: 88px;
+        padding-top: 128px;
     }
 
     .sh-headline {
-        font-size: 13vw;
+        font-size: min(var(--fit), 19vw);
+
+        &.long {
+            font-size: min(var(--fit), 11vw);
+        }
     }
 
     .sh-toolbar {
-        margin-top: 24px;
+        margin-top: 72px;
     }
 
     .sh-notice {
@@ -1043,12 +1101,12 @@ body:has(.sh-status) {
         grid-area: name;
     }
 
-    .sh-figure {
-        grid-area: figure;
-    }
-
     .sh-bar {
         grid-area: bar;
+    }
+
+    .sh-figure {
+        grid-area: figure;
     }
 
     .sh-history-item {
@@ -1058,8 +1116,19 @@ body:has(.sh-status) {
     }
 }
 
+@media (max-width: 420px) {
+    .sh-brand-word {
+        font-size: 12px;
+        letter-spacing: 0.22em;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .sh-noise,
+    .ui-rise,
+    .sh-nav {
+        animation: ui-page-in var(--dur-move) var(--ease-ui) backwards;
+    }
+
     .sh-pulse::after,
     .sh-tick {
         animation: none;
